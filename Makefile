@@ -1,4 +1,4 @@
-.PHONY: up down policies test-policies e2e lint sast sca secrets release clean
+.PHONY: up down policies test-policies e2e lint sast sca secrets dast release clean
 
 up: ## kind cluster, local registry and Kyverno
 	hack/cluster-up.sh
@@ -33,6 +33,9 @@ sca: ## SCA: Go vulnerabilities that are reachable from our code
 
 secrets: ## secret scan of the whole git history
 	gitleaks git . --config .gitleaks.toml --redact --no-banner
+
+dast: ## DAST: passive ZAP baseline against the running app image
+	hack/dast.sh
 
 release: ## build, scan, sign and attest app/ (TAG=v1.2.3)
 	hack/release.sh $(TAG)

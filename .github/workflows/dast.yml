@@ -1,0 +1,29 @@
+# DAST: test the running service from the outside, the way a client sees
+# it. Passive ZAP baseline on PRs that touch the app, and nightly so new
+# ZAP rules reach unchanged code. The HTML report is kept as an artifact.
+name: dast
+
+on:
+  pull_request:
+    paths: ["app/**", ".zap/**", "hack/dast.sh", ".github/workflows/dast.yml"]
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP baseline against the running app
+        run: hack/dast.sh
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: out/dast/report.*
