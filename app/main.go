@@ -40,7 +40,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newMux(),
+		Handler:           securityHeaders(newMux()),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("listening on %s (version=%s commit=%s)", addr, version, commit)
