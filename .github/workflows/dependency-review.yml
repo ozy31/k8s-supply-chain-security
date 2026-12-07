@@ -1,0 +1,20 @@
+# SCA at the PR: what does this change add to the dependency graph? It
+# catches a vulnerable or wrongly licensed package before it is merged,
+# while govulncheck (ci.yml) and the weekly rescan cover what is already in.
+name: dependency-review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write   # summary comment when it fails
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          config-file: ./.github/dependency-review-config.yml

@@ -1,0 +1,10 @@
+# Checked on every PR against the dependencies the PR adds or changes.
+fail-on-severity: high
+# Copyleft licences would oblige us to publish the service's source.
+deny-licenses:
+  - AGPL-3.0-only
+  - AGPL-3.0-or-later
+  - GPL-3.0-only
+  - GPL-3.0-or-later
+  - SSPL-1.0
+comment-summary-in-pr: on-failure
