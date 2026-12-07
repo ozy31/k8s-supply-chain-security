@@ -1,4 +1,4 @@
-.PHONY: up down policies test-policies e2e lint release clean
+.PHONY: up down policies test-policies e2e lint sast release clean
 
 up: ## kind cluster, local registry and Kyverno
 	hack/cluster-up.sh
@@ -23,6 +23,10 @@ e2e: ## admission tests against the live cluster
 lint: ## shellcheck and Go vet
 	shellcheck hack/*.sh platform/*.sh test/e2e/*.sh
 	cd app && go vet ./... && go test ./...
+
+sast: ## SAST: project semgrep rules (with their tests) and the public Go ruleset
+	semgrep test .semgrep
+	semgrep scan --config .semgrep --config p/golang --error --metrics=off app
 
 release: ## build, scan, sign and attest app/ (TAG=v1.2.3)
 	hack/release.sh $(TAG)

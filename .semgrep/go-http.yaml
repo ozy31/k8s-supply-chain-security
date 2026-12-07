@@ -1,0 +1,41 @@
+# Project rules, run next to the public p/golang ruleset. Each rule has
+# annotated cases in go-http.go, checked with `semgrep --test .semgrep`.
+rules:
+  - id: http-server-without-read-header-timeout
+    languages: [go]
+    severity: ERROR
+    message: >-
+      http.Server without ReadHeaderTimeout lets a slow client hold the
+      connection open (Slowloris). Set ReadHeaderTimeout.
+    metadata:
+      cwe: "CWE-400: Uncontrolled Resource Consumption"
+    patterns:
+      - pattern: http.Server{...}
+      - pattern-not: "http.Server{..., ReadHeaderTimeout: $T, ...}"
+
+  - id: http-listen-without-timeouts
+    languages: [go]
+    severity: ERROR
+    message: >-
+      The package-level ListenAndServe uses a server with no timeouts.
+      Build an http.Server and call its ListenAndServe.
+    metadata:
+      cwe: "CWE-400: Uncontrolled Resource Consumption"
+    pattern-either:
+      - pattern: http.ListenAndServe(...)
+      - pattern: http.ListenAndServeTLS(...)
+
+  - id: exec-command-with-variable
+    languages: [go]
+    severity: WARNING
+    message: >-
+      The program to run comes from a variable. If any part of it is user
+      input this is command injection; use a fixed program name.
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command($CMD, ...)
+          - pattern: exec.CommandContext($CTX, $CMD, ...)
+      - pattern-not: exec.Command("...", ...)
+      - pattern-not: exec.CommandContext($CTX, "...", ...)
