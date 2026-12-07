@@ -1,0 +1,10 @@
+# gitleaks default rules plus the secret this repo can actually produce:
+# the cosign lab key pair that hack/lab-keys.sh writes to out/keys.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cosign-private-key"
+description = "cosign / sigstore private key"
+regex = '''-----BEGIN (ENCRYPTED )?(SIGSTORE|COSIGN) PRIVATE KEY-----'''
+keywords = ["sigstore private key", "cosign private key"]

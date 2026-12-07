@@ -1,4 +1,4 @@
-.PHONY: up down policies test-policies e2e lint sast sca release clean
+.PHONY: up down policies test-policies e2e lint sast sca secrets release clean
 
 up: ## kind cluster, local registry and Kyverno
 	hack/cluster-up.sh
@@ -30,6 +30,9 @@ sast: ## SAST: project semgrep rules (with their tests) and the public Go rulese
 
 sca: ## SCA: Go vulnerabilities that are reachable from our code
 	cd app && govulncheck ./...
+
+secrets: ## secret scan of the whole git history
+	gitleaks git . --config .gitleaks.toml --redact --no-banner
 
 release: ## build, scan, sign and attest app/ (TAG=v1.2.3)
 	hack/release.sh $(TAG)

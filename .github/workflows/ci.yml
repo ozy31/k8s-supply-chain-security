@@ -61,6 +61,18 @@ jobs:
           go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           make sca
 
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # a secret removed later is still in history
+      - name: gitleaks
+        run: |
+          source versions.env
+          docker run --rm -v "$PWD:/repo" -w /repo "$GITLEAKS_IMAGE" \
+            git . --config .gitleaks.toml --redact --no-banner
+
   policy-tests:
     runs-on: ubuntu-latest
     steps:
