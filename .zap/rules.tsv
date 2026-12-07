@@ -1,0 +1,10 @@
+# ZAP baseline rule policy: <rule id> TAB <FAIL|WARN|IGNORE> TAB (reason).
+# FAIL blocks the run. Anything not listed is reported as a warning.
+10021	FAIL	(X-Content-Type-Options missing: the app sets nosniff on every response)
+10038	FAIL	(Content-Security-Policy missing: the app sends a deny-all CSP)
+10020	FAIL	(Anti-clickjacking header missing: frame-ancestors none and X-Frame-Options DENY)
+10063	FAIL	(Permissions-Policy missing)
+10036	FAIL	(Server header leaks version: the Go server sends none, keep it that way)
+10037	FAIL	(X-Powered-By leaks technology)
+10049	WARN	(Cacheability: responses are no-store, report if that changes)
+90004	IGNORE	(Site isolation COEP/COOP: JSON API with no browser context. Owner: platform, review 2027-06-30)
