@@ -1,4 +1,4 @@
-.PHONY: up down policies test-policies e2e lint sast sca secrets dast release clean
+.PHONY: up down policies test-policies e2e lint sast sca secrets dast exceptions release clean
 
 up: ## kind cluster, local registry and Kyverno
 	hack/cluster-up.sh
@@ -36,6 +36,10 @@ secrets: ## secret scan of the whole git history
 
 dast: ## DAST: passive ZAP baseline against the running app image
 	hack/dast.sh
+
+exceptions: ## every accepted finding has an owner, a reason and a live expiry
+	hack/check-exceptions.sh --self-test
+	hack/check-exceptions.sh
 
 release: ## build, scan, sign and attest app/ (TAG=v1.2.3)
 	hack/release.sh $(TAG)

@@ -18,6 +18,8 @@ jobs:
           go-version: "1.27"
       - name: shellcheck, go vet, go test
         run: make lint
+      - name: Security exceptions have not expired
+        run: make exceptions
 
   sast:
     runs-on: ubuntu-latest

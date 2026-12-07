@@ -1,0 +1,1 @@
+{"exceptions":[{"id":"CVE-2024-0002","scanner":"trivy","owner":"platform","reason":"not reachable, see govulncheck","expires":"TODAY+30"}]}

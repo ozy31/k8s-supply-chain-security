@@ -1,0 +1,4 @@
+{
+  "_comment": "Accepted findings. Every entry needs an owner, a reason and an expiry no more than 90 days out; hack/check-exceptions.sh fails CI otherwise.",
+  "exceptions": []
+}
