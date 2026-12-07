@@ -1,0 +1,39 @@
+# Deep SAST: CodeQL builds a database of the Go code and runs data-flow
+# queries (taint from request to sink), which pattern rules like semgrep
+# cannot follow across functions. Slower, so it also runs weekly with the
+# newest query pack instead of only when code changes.
+name: codeql
+
+on:
+  pull_request:
+    paths: ["app/**", ".github/workflows/codeql.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**"]
+  schedule:
+    - cron: "41 5 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: app/go.mod
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: go
+          build-mode: manual
+          queries: security-extended
+      - name: Build
+        run: cd app && go build ./...
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: codeql-go
