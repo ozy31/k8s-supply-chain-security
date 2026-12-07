@@ -42,6 +42,10 @@ func main() {
 		Addr:              addr,
 		Handler:           securityHeaders(newMux()),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
 	}
 	log.Printf("listening on %s (version=%s commit=%s)", addr, version, commit)
 	log.Fatal(srv.ListenAndServe())
