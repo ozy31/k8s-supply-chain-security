@@ -53,6 +53,7 @@ kyverno CLI 1.20, Go.
 
 ```bash
 make up               # kind + local registry + Kyverno 1.20 + policies
+make sast sca secrets # application security checks (dast needs Docker)
 make test-policies    # coverage check + 25 offline Kyverno CLI cases (no cluster)
 make e2e              # 12 admission cases against the live webhooks
 make down
@@ -85,6 +86,24 @@ days, a release has to be re-released (new scan, new attestation) at least
 weekly to keep scheduling; the rescan says early whether that release will
 come out clean.
 
+## Before the image: SAST, SCA, DAST
+
+Signing proves which artifact runs, not that the code in it is safe. The
+checks in front of the release are listed stage by stage in
+[docs/security-testing.md](docs/security-testing.md):
+
+| Type | Tool | Where |
+| --- | --- | --- |
+| SAST | semgrep (project rules with tests + `p/golang`), CodeQL | PR, weekly |
+| SCA | govulncheck (reachable only), dependency-review | every push, PR |
+| Secrets | gitleaks (full history), pre-commit hooks | commit, every push |
+| DAST | ZAP baseline against the running container | app PRs, nightly |
+
+Accepted findings need an owner and an expiry (`security/exceptions.json`),
+and CI fails once one expires. See
+[ADR 0005](docs/adr/0005-reachability-sca-and-passive-dast.md) for why the
+PR gates are reachability-based and passive.
+
 ## Transparency log
 
 Signatures and attestations, from the lab included, are recorded in the
@@ -97,7 +116,10 @@ credentials.
 ## Layout
 
 ```
-app/                      sample Go service, distroless, non-root
+app/                      sample Go service, distroless, non-root, security headers
+.semgrep/                 SAST rules and their test cases
+.zap/rules.tsv            which DAST findings fail
+security/exceptions.json  accepted findings, each with an expiry
 hack/release.sh           build → SBOM → scan → sign → attest, by digest
 hack/cluster-up.sh        kind + registry wired for in-cluster pulls
 policies/lab/             key-based image policies (rendered with the lab key)
