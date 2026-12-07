@@ -16,14 +16,12 @@ var (
 	commit  = "unknown"
 )
 
-func main() {
-	addr := ":8080"
-	if v := os.Getenv("LISTEN_ADDR"); v != "" {
-		addr = v
-	}
-
+// newMux builds the routes in one place, so the tests exercise exactly what
+// the binary serves instead of a copy of it.
+func newMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok\n"))
 	})
@@ -31,10 +29,18 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{"version": version, "commit": commit})
 	})
+	return mux
+}
+
+func main() {
+	addr := ":8080"
+	if v := os.Getenv("LISTEN_ADDR"); v != "" {
+		addr = v
+	}
 
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           mux,
+		Handler:           newMux(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("listening on %s (version=%s commit=%s)", addr, version, commit)
